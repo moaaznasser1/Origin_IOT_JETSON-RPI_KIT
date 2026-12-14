@@ -1,17 +1,32 @@
-from gpiozero import LED
-from gpiozero import Button
+import time
 
-# Initialize LED connected to GPIO pin 0
-led = LED(0)
-# Initialize button connected to GPIO pin 1
-button = Button(1)
+try:
+    import RPi.GPIO as GPIO
+except ImportError:
+    import Jetson.GPIO as GPIO
 
-while True:
-    if button.is_pressed:
-        #Turn on LED when button is pressed
-        led.on()
-        print("Button is pressed")
-    else:
-        #Turn off LED when button is not pressed
-        led.off()
-        print("Button is not pressed")
+TOUCH_PIN = 13
+
+GPIO.setwarnings(False)
+GPIO.setmode(GPIO.BOARD)
+GPIO.setup(TOUCH_PIN, GPIO.IN)
+
+print("Running on:", GPIO.__name__)
+print("Touch the sensor to test (Press Ctrl+C to stop)...")
+
+last_state = None
+
+try:
+    while True:
+        state = GPIO.input(TOUCH_PIN)
+        if state != last_state:
+            if state == GPIO.HIGH:
+                print("Touch Detected! -> 1")
+            else:
+                print("Released -> 0")
+            last_state = state
+        time.sleep(0.05)
+except KeyboardInterrupt:
+    print("\nStopped.")
+finally:
+    GPIO.cleanup()
