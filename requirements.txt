@@ -1,2 +1,5 @@
 smbus2
 spidev
+numpy
+Pillow
+adafruit-circuitpython-ssd1306
