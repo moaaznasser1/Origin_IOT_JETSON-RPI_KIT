@@ -2,28 +2,21 @@ import time
 import board
 import adafruit_dht
 
-# Initial the dht device, with data pin connected to:
-dhtDevice = adafruit_dht.DHT22(board.D17)
+dht_device = adafruit_dht.DHT22(board.D4, use_pulseio=False)
 
-while True:
-    try:
-        # Print the values to the serial port
-        temperature_c = dhtDevice.temperature
-        temperature_f = temperature_c * (9 / 5) + 32
-        humidity = dhtDevice.humidity
-        print(
-            "Temp: {:.1f} F / {:.1f} C    Humidity: {}% ".format(
-                temperature_f, temperature_c, humidity
-            )
-        )
+print('DHT22 sensor test started (Press Ctrl+C to stop)...')
 
-    except RuntimeError as error:
-        # Errors happen fairly often, DHT's are hard to read, just keep going
-        print(error.args[0])
-        time.sleep(2.0)
-        continue
-    except Exception as error:
-        dhtDevice.exit()
-        raise error
-
-    time.sleep(2.0)
+try:
+    while True:
+        try:
+            temperature = dht_device.temperature
+            humidity = dht_device.humidity
+            if temperature is not None and humidity is not None:
+                print(f'Temp: {temperature:.1f} C | Humidity: {humidity:.1f} %')
+        except RuntimeError:
+            pass
+        time.sleep(2)
+except KeyboardInterrupt:
+    print('Stopped.')
+finally:
+    dht_device.exit()

@@ -5,28 +5,28 @@ try:
 except ImportError:
     import Jetson.GPIO as GPIO
 
-TOUCH_PIN = 13
+LED_PINS = [29, 31, 33, 35]
+BUTTON_PIN = 37
 
 GPIO.setwarnings(False)
 GPIO.setmode(GPIO.BOARD)
-GPIO.setup(TOUCH_PIN, GPIO.IN)
+for pin in LED_PINS:
+    GPIO.setup(pin, GPIO.OUT, initial=GPIO.LOW)
+GPIO.setup(BUTTON_PIN, GPIO.IN)
 
-print("Running on:", GPIO.__name__)
-print("Touch the sensor to test (Press Ctrl+C to stop)...")
-
-last_state = None
+print('Running on:', GPIO.__name__)
+print('PORT A test started (Press Ctrl+C to stop)...')
 
 try:
     while True:
-        state = GPIO.input(TOUCH_PIN)
-        if state != last_state:
-            if state == GPIO.HIGH:
-                print("Touch Detected! -> 1")
-            else:
-                print("Released -> 0")
-            last_state = state
-        time.sleep(0.05)
+        btn_state = GPIO.input(BUTTON_PIN)
+        for pin in LED_PINS:
+            GPIO.output(pin, GPIO.HIGH)
+            time.sleep(0.15)
+            GPIO.output(pin, GPIO.LOW)
+        if btn_state == GPIO.LOW:
+            print('Button Pressed: 0')
 except KeyboardInterrupt:
-    print("\nStopped.")
+    print('Stopped.')
 finally:
     GPIO.cleanup()

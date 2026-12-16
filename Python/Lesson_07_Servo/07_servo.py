@@ -1,35 +1,34 @@
-from gpiozero import Servo
-from time import sleep
- 
-# GPIO pin for the servo
-myGPIO = 17
- 
-# Correction factor for the servo
-myCorrection = 0.45
-maxPW = (2.0 + myCorrection) / 1000  # Maximum pulse width
-minPW = (1.0 - myCorrection) / 1000  # Minimum pulse width
- 
-# Initialize the servo with adjusted pulse width range
-servo = Servo(myGPIO, min_pulse_width=minPW, max_pulse_width=maxPW)
- 
-# Continuously move servo between positions
-while True:
-    # Move servo to middle position
-    servo.mid()
-    print("mid")
-    sleep(0.5)
+import time
 
-    # Move servo to minimum position
-    servo.min()
-    print("min")
-    sleep(1)
+try:
+    import RPi.GPIO as GPIO
+except ImportError:
+    import Jetson.GPIO as GPIO
 
-    # Move servo to middle position
-    servo.mid()
-    print("mid")
-    sleep(0.5)
+SERVO_PIN = 33
 
-    # Move servo to maximum position
-    servo.max()
-    print("max")
-    sleep(1)
+GPIO.setwarnings(False)
+GPIO.setmode(GPIO.BOARD)
+GPIO.setup(SERVO_PIN, GPIO.OUT)
+
+pwm = GPIO.PWM(SERVO_PIN, 50)
+
+def set_angle(angle):
+    duty = 2.5 + (angle / 18.0)
+    pwm.ChangeDutyCycle(duty)
+
+print('Running on:', GPIO.__name__)
+print('Servo Motor test started (Press Ctrl+C to stop)...')
+
+try:
+    pwm.start(0)
+    while True:
+        for angle in (0, 90, 180, 90):
+            set_angle(angle)
+            print('Servo Angle:', angle)
+            time.sleep(1)
+except KeyboardInterrupt:
+    print('Stopped.')
+finally:
+    pwm.stop()
+    GPIO.cleanup()

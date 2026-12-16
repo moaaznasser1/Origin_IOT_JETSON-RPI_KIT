@@ -1,23 +1,28 @@
-from gpiozero import OutputDevice
-from time import sleep
+import time
 
-# Replace with your GPIO pin number
-relay_pin = 17  # Example using GPIO17
+try:
+    import RPi.GPIO as GPIO
+except ImportError:
+    import Jetson.GPIO as GPIO
 
-# Initialize relay object
-relay = OutputDevice(relay_pin)
+RELAY_PIN = 11
+
+GPIO.setwarnings(False)
+GPIO.setmode(GPIO.BOARD)
+GPIO.setup(RELAY_PIN, GPIO.OUT, initial=GPIO.LOW)
+
+print('Running on:', GPIO.__name__)
+print('Relay test started (Press Ctrl+C to stop)...')
 
 try:
     while True:
-        # Turn on the relay
-        relay.on()
-        sleep(1)  # Relay remains on for 1 second
-
-        # Turn off the relay
-        relay.off()
-        sleep(1)  # Relay remains off for 1 second
-
+        GPIO.output(RELAY_PIN, GPIO.HIGH)
+        print('Relay State: HIGH')
+        time.sleep(1)
+        GPIO.output(RELAY_PIN, GPIO.LOW)
+        print('Relay State: LOW')
+        time.sleep(1)
 except KeyboardInterrupt:
-    # Capture Ctrl+C and safely close the program
-    relay.off()
-    print("Program interrupted by user")
+    print('Stopped.')
+finally:
+    GPIO.cleanup()

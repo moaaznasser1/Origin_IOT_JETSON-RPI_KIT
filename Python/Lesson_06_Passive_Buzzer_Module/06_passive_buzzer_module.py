@@ -1,31 +1,34 @@
-from gpiozero import TonalBuzzer
-from time import sleep
+import time
 
-# Initialize the TonalBuzzer on GPIO pin 17
-tb = TonalBuzzer(17)  # Change to the pin number your buzzer is connected to
+try:
+    import RPi.GPIO as GPIO
+except ImportError:
+    import Jetson.GPIO as GPIO
 
-def play(tune):
-    """
-    Play a musical tune using the buzzer.
-    :param tune: List of tuples, where each tuple contains a note and its duration.
-    """
-    for note, duration in tune:
-        print(note)  # Print the current note being played
-        tb.play(note)  # Play the note on the buzzer
-        sleep(float(duration))  # Wait for the duration of the note
-    tb.stop()  # Stop the buzzer after playing the tune
+BUZZER_PIN = 32
 
-# Define the musical tune as a list of notes and their durations
-tune = [('C#4', 0.2), ('D4', 0.2), (None, 0.2),
-    ('Eb4', 0.2), ('E4', 0.2), (None, 0.6),
-    ('F#4', 0.2), ('G4', 0.2), (None, 0.6),
-    ('Eb4', 0.2), ('E4', 0.2), (None, 0.2),
-    ('F#4', 0.2), ('G4', 0.2), (None, 0.2),
-    ('C4', 0.2), ('B4', 0.2), (None, 0.2),
-    ('F#4', 0.2), ('G4', 0.2), (None, 0.2),
-    ('B4', 0.2), ('Bb4', 0.5), (None, 0.6),
-    ('A4', 0.2), ('G4', 0.2), ('E4', 0.2),
-    ('D4', 0.2), ('E4', 0.2)]
+GPIO.setwarnings(False)
+GPIO.setmode(GPIO.BOARD)
+GPIO.setup(BUZZER_PIN, GPIO.OUT)
 
-# Play the tune
-play(tune) 
+notes = [262, 294, 330, 349, 392, 440, 494, 523]
+pwm = GPIO.PWM(BUZZER_PIN, notes[0])
+
+print('Running on:', GPIO.__name__)
+print('Passive Buzzer test started (Press Ctrl+C to stop)...')
+
+try:
+    pwm.start(50)
+    while True:
+        for freq in notes:
+            pwm.ChangeFrequency(freq)
+            print('Frequency (Hz):', freq)
+            time.sleep(0.3)
+        pwm.ChangeDutyCycle(0)
+        time.sleep(0.5)
+        pwm.ChangeDutyCycle(50)
+except KeyboardInterrupt:
+    print('Stopped.')
+finally:
+    pwm.stop()
+    GPIO.cleanup()

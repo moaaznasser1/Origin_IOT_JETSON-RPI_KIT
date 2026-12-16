@@ -1,5 +1,7 @@
+pyserial
 smbus2
 spidev
 numpy
 Pillow
-adafruit-circuitpython-ssd1306
+luma.oled
+adafruit-circuitpython-dht
